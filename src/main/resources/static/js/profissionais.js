@@ -135,6 +135,9 @@
 
 	async function alterarSituacao(profissional) {
 		var acao = profissional.ativo ? 'inativar' : 'reativar';
+		if (profissional.ativo && !window.confirm('Inativar o profissional ' + profissional.nome + '?')) {
+			return;
+		}
 		try {
 			await requisitar('/profissionais/' + profissional.id + '/' + acao, { method: 'PATCH' });
 			mostrarAviso('Profissional ' + (profissional.ativo ? 'inativado' : 'reativado') + ' com sucesso.');

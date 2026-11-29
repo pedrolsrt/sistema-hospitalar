@@ -339,7 +339,7 @@ chamadas à API passam por `js/api.js` e os valores dos enums vêm de `GET /domi
 |------|---------|-----------|
 | Painel | `index.html` | Resumo do dia (consultas, internações em andamento, quartos disponíveis, fila de emergência e procedimentos), próximos atendimentos de hoje e atalhos |
 | Indicadores | `indicadores.html` | Os quatro indicadores, com período opcional e barras para comparar as quantidades |
-| Pacientes | `pacientes.html` | Listagem, cadastro, edição, inativação e reativação de pacientes |
+| Pacientes | `pacientes.html` | Listagem com busca por nome ou CPF, cadastro, edição, inativação e reativação de pacientes |
 | Profissionais | `profissionais.html` | Listagem com categoria e área, cadastro (a área só aparece nas categorias que a exigem), edição, inativação e reativação |
 | Consultas | `consultas.html` | Agenda com filtros, agendamento por modalidade, mudanças de situação, observações e encaminhamento |
 | Emergência | `emergencias.html` | Fila de avaliação por prioridade, registro de chegada, triagem, início, conclusão e observações |
@@ -350,7 +350,8 @@ chamadas à API passam por `js/api.js` e os valores dos enums vêm de `GET /domi
 | Histórico médico | `historico.html` | Busca do paciente (inclusive inativos) e linha do tempo de todos os atendimentos, com filtros e ordenação |
 
 As telas pedem confirmação antes das ações que não podem ser desfeitas (cancelar, registrar alta,
-remover) e, quando a API recusa uma operação, mostram a mensagem dela.
+remover) e antes de inativar um cadastro. Quando a API recusa uma operação, mostram a mensagem dela. Um
+envio idêntico a outro ainda em andamento, como num clique duplo, não é repetido.
 
 ### Decisões de modelagem da Sprint 3
 

@@ -98,6 +98,9 @@
 
 	async function alterarSituacao(sala) {
 		var acao = sala.ativa ? 'inativar' : 'reativar';
+		if (sala.ativa && !window.confirm('Inativar a sala ' + sala.identificacao + '?')) {
+			return;
+		}
 		try {
 			await requisitar('/salas-cirurgicas/' + sala.id + '/' + acao, { method: 'PATCH' });
 			mostrarAviso('Sala cirúrgica ' + (sala.ativa ? 'inativada' : 'reativada') + ' com sucesso.');

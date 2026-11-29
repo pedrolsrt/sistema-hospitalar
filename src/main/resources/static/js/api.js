@@ -3,7 +3,27 @@
 var Api = (function () {
 	'use strict';
 
-	async function requisitar(url, opcoes) {
+	// Envios (tudo que não é GET) ainda sem resposta, por método, endereço e corpo.
+	var enviosEmAndamento = new Map();
+
+	// Um envio idêntico a outro que ainda não terminou, como num clique duplo, não é disparado de novo: quem
+	// chamou recebe o resultado do primeiro.
+	function requisitar(url, opcoes) {
+		var metodo = (opcoes && opcoes.method) || 'GET';
+		if (metodo === 'GET') {
+			return chamar(url, opcoes);
+		}
+
+		var chave = metodo + ' ' + url + ' ' + (opcoes.body || '');
+		if (!enviosEmAndamento.has(chave)) {
+			enviosEmAndamento.set(chave, chamar(url, opcoes).finally(function () {
+				enviosEmAndamento.delete(chave);
+			}));
+		}
+		return enviosEmAndamento.get(chave);
+	}
+
+	async function chamar(url, opcoes) {
 		var resposta;
 		try {
 			resposta = await fetch(url, Object.assign({

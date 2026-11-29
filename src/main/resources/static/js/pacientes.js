@@ -5,6 +5,8 @@
 	var formulario = document.getElementById('form-paciente');
 	var corpo = document.getElementById('lista-pacientes');
 	var aviso = document.getElementById('aviso-api');
+	var busca = document.getElementById('busca-paciente');
+	var cadastrados = [];
 	var idEmEdicao = null;
 	var temporizadorAviso;
 	var camposEndereco = ['logradouro', 'numero', 'complemento', 'bairro', 'cidade', 'uf', 'cep'];
@@ -53,7 +55,8 @@
 		corpo.replaceChildren();
 		if (pacientes.length === 0) {
 			var linhaVazia = document.createElement('tr');
-			var mensagem = criarCelula(linhaVazia, 'Nenhum paciente cadastrado.');
+			var mensagem = criarCelula(linhaVazia, cadastrados.length === 0
+				? 'Nenhum paciente cadastrado.' : 'Nenhum paciente encontrado para a busca.');
 			mensagem.colSpan = 7;
 			corpo.appendChild(linhaVazia);
 			return;
@@ -94,10 +97,32 @@
 		});
 	}
 
+	// Sem diferenciar maiúsculas e acentos.
+	function normalizar(texto) {
+		return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+	}
+
+	// Um termo só com números e a pontuação do CPF procura no CPF; os demais, no nome.
+	function filtrarPorBusca(pacientes) {
+		var termo = busca.value.trim();
+		var digitos = termo.replace(/\D/g, '');
+		var porCpf = digitos !== '' && /^[\d.\-\s]+$/.test(termo);
+		return pacientes.filter(function (paciente) {
+			return porCpf
+				? paciente.cpf.replace(/\D/g, '').includes(digitos)
+				: normalizar(paciente.nome).includes(normalizar(termo));
+		});
+	}
+
+	function mostrarPacientes() {
+		preencherTabela(filtrarPorBusca(cadastrados));
+	}
+
 	async function carregarPacientes() {
 		corpo.replaceChildren();
 		try {
-			preencherTabela(await requisitar('/pacientes'));
+			cadastrados = await requisitar('/pacientes');
+			mostrarPacientes();
 		} catch (erro) {
 			mostrarAviso('Não foi possível carregar os pacientes. ' + erro.message);
 		}
@@ -136,6 +161,9 @@
 
 	async function alterarSituacao(paciente) {
 		var acao = paciente.ativo ? 'inativar' : 'reativar';
+		if (paciente.ativo && !window.confirm('Inativar o paciente ' + paciente.nome + '?')) {
+			return;
+		}
 		try {
 			await requisitar('/pacientes/' + paciente.id + '/' + acao, { method: 'PATCH' });
 			mostrarAviso('Paciente ' + (paciente.ativo ? 'inativado' : 'reativado') + ' com sucesso.');
@@ -154,6 +182,7 @@
 		});
 	}
 
+	busca.addEventListener('input', mostrarPacientes);
 	formulario.addEventListener('input', atualizarRequisitosEndereco);
 	formulario.addEventListener('change', atualizarRequisitosEndereco);
 	formulario.addEventListener('submit', async function (evento) {
