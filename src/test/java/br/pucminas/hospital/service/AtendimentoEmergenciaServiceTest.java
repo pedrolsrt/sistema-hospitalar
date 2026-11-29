@@ -115,6 +115,17 @@ class AtendimentoEmergenciaServiceTest {
 		verify(repository, never()).save(any());
 	}
 
+	// O repository só considera ativo o atendimento não concluído; com o mock, o padrão é não haver nenhum.
+	@Test
+	void naoRegistraChegadaDePacienteComEmergenciaNaoConcluida() {
+		when(repository.existeAtivoDoPaciente(1L)).thenReturn(true);
+
+		assertThatThrownBy(() -> service.registrarChegada(new AtendimentoEmergenciaRequest(1L, 2L, null, null)))
+				.isInstanceOf(RegraNegocioException.class)
+				.hasMessage("O paciente Maria Silva já tem um atendimento de emergência não concluído.");
+		verify(repository, never()).save(any());
+	}
+
 	@Test
 	void naoRegistraComReferenciaInexistente() {
 		assertThatThrownBy(() -> service.registrarChegada(new AtendimentoEmergenciaRequest(9L, 2L, null, null)))

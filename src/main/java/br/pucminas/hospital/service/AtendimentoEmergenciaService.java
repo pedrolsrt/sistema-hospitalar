@@ -46,9 +46,11 @@ public class AtendimentoEmergenciaService {
 
 	/**
 	 * Registra a chegada do paciente com o profissional de plantão. A prioridade pode ficar para a
-	 * avaliação; sem data e hora de chegada, vale o momento do registro.
+	 * avaliação; sem data e hora de chegada, vale o momento do registro. Cada paciente tem no máximo um
+	 * atendimento de emergência não concluído.
 	 *
-	 * @throws RegraNegocioException se o paciente ou o profissional estiver inativo
+	 * @throws RegraNegocioException se o paciente ou o profissional estiver inativo, ou se o paciente já tiver um
+	 *         atendimento de emergência não concluído
 	 */
 	@Transactional
 	public AtendimentoEmergenciaResponse registrarChegada(AtendimentoEmergenciaRequest request) {
@@ -58,6 +60,10 @@ public class AtendimentoEmergenciaService {
 				Busca.paciente(pacienteRepository, request.pacienteId()),
 				Busca.profissional(profissionalRepository, request.profissionalId()), request.prioridade(), chegada);
 		emergencia.validarParticipantesAtivos();
+		if (repository.existeAtivoDoPaciente(request.pacienteId())) {
+			throw new RegraNegocioException("O paciente " + emergencia.getPaciente().getNome()
+					+ " já tem um atendimento de emergência não concluído.");
+		}
 		return mapper.paraResponse(repository.save(emergencia));
 	}
 

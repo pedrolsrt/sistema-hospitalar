@@ -44,7 +44,8 @@ public class AtendimentoEmergenciaController {
 	@ApiResponse(responseCode = "201", description = "Chegada registrada; o cabeçalho Location aponta para o atendimento")
 	@ApiResponse(responseCode = "400", description = "Dados inválidos ou chegada no futuro")
 	@ApiResponse(responseCode = "404", description = "Paciente ou profissional não encontrado")
-	@ApiResponse(responseCode = "422", description = "Paciente ou profissional inativo")
+	@ApiResponse(responseCode = "422", description = "Paciente ou profissional inativo, ou paciente com atendimento de "
+			+ "emergência não concluído")
 	public ResponseEntity<AtendimentoEmergenciaResponse> registrarChegada(
 			@Valid @RequestBody AtendimentoEmergenciaRequest request) {
 		AtendimentoEmergenciaResponse resposta = service.registrarChegada(request);

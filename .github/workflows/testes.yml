@@ -1,0 +1,25 @@
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      # Os testes usam o H2 em memória, então não há banco para subir. O mvnw está no Git sem permissão de
+      # execução, por isso é chamado pelo sh.
+      - name: Compilar e testar
+        run: sh ./mvnw -B verify

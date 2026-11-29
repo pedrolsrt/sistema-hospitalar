@@ -61,7 +61,8 @@ API REST com os endpoints de todos os recursos e diagrama de classes atualizado.
     cancelada ou ter o não comparecimento registrado. Remarcar significa agendar uma nova consulta. As
     observações só podem ser registradas durante o atendimento ou depois da conclusão.
   - Emergência: `AGUARDANDO_AVALIACAO -> EM_ATENDIMENTO -> CONCLUIDO`, com fila por prioridade
-    (crítica, alta, moderada, baixa) e ordem de chegada.
+    (crítica, alta, moderada, baixa) e ordem de chegada. Cada paciente tem no máximo um atendimento de
+    emergência não concluído.
   - Procedimento: `AGENDADO -> EM_ANDAMENTO -> CONCLUIDO`, ou `AGENDADO -> CANCELADO`.
 - **Procedimentos cirúrgicos.** Exigem um cirurgião ativo, descrição, tipo de cirurgia (eletiva, urgência
   ou emergência) e data e hora prevista. Não podem ser concluídos sem ter sido iniciados, e o fim não
@@ -357,7 +358,8 @@ remover) e, quando a API recusa uma operação, mostram a mensagem dela.
   atual do recurso; profissional incompatível é uma regra que a requisição não atende e responde 422.
 - **Disponibilidade só no agendamento.** Iniciar um atendimento não verifica a agenda de novo, e emergência
   e internação, que não têm horário marcado, ficam fora. Dois agendamentos simultâneos para o mesmo
-  horário não são bloqueados, uma limitação conhecida.
+  horário não são bloqueados, nem duas chegadas simultâneas do mesmo paciente na emergência, uma
+  limitação conhecida.
 - **Período do procedimento pela previsão.** A agenda usa sempre a data e hora prevista mais a duração
   prevista, mesmo depois que o procedimento começa. Para os procedimentos que já existiam, a migration V8
   criou uma sala padrão e usou 60 minutos de duração.
@@ -471,12 +473,14 @@ Para rodar só uma classe de teste:
 .\mvnw.cmd test "-Dtest=ConsultaServiceTest"
 ```
 
-A suíte tem 802 testes em 59 classes (contagem dos relatórios do Surefire em `target/surefire-reports`):
+No GitHub, o workflow `.github/workflows/testes.yml` roda o `verify` a cada push e pull request.
+
+A suíte tem 803 testes em 59 classes (contagem dos relatórios do Surefire em `target/surefire-reports`):
 
 | Camada | Onde | Testes | O que verifica |
 |--------|------|--------|----------------|
 | Domínio | `src/test/java/.../model` | 407 | Regras das entidades, máquinas de estados, Template Method, período, filtros e ordenação |
-| Services | `src/test/java/.../service` | 190 | Regras de negócio com Mockito (disponibilidade, inativação, indicadores etc.) |
+| Services | `src/test/java/.../service` | 191 | Regras de negócio com Mockito (disponibilidade, inativação, indicadores etc.) |
 | Repositories | `src/test/java/.../repository` | 49 | Consultas JPQL no H2 (fila da emergência, listagem por área, ocupações próximas de um período) |
 | Controllers | `src/test/java/.../controller` | 96 | Rotas, status, validação e formato dos erros com `@WebMvcTest` |
 | DTOs e erros | `src/test/java/.../dto` e `.../exception` | 38 | Validações das requisições e respostas do `TratadorDeErros` |
