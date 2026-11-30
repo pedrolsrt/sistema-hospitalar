@@ -400,6 +400,30 @@ caminho, informe-o na variável `CHROME_PATH`.
 - JUnit 5, Mockito, AssertJ, Spring MockMvc, H2 (modo PostgreSQL) e JaCoCo
 - Maven Wrapper
 
+## Escolha do banco de dados
+
+O grupo escolheu um banco relacional, o PostgreSQL, em vez de um banco orientado a documentos como o
+MongoDB, pelas características do próprio sistema:
+
+- **O domínio é relacional.** Consultas, internações, emergências e procedimentos ligam pacientes,
+  profissionais, quartos e salas cirúrgicas, e as mesmas entidades aparecem em vários atendimentos. Em
+  tabelas, cada uma é gravada uma vez e referenciada pelas outras; em documentos, seria preciso repetir os
+  dados em cada atendimento ou juntar as referências no código. O histórico do paciente, a agenda do
+  profissional e os indicadores leem essas ligações o tempo todo.
+- **As regras dependem de integridade garantida pelo banco.** As migrations criam 18 chaves estrangeiras
+  (um atendimento não aponta para paciente, profissional, quarto ou sala inexistente), 19 restrições
+  `CHECK` (situações válidas, alta não anterior à entrada, duração do procedimento entre 15 e 720 minutos,
+  ocupação dentro da capacidade) e 4 restrições de unicidade (CPF, registro profissional, número do quarto
+  e identificação da sala). Elas valem mesmo para dados gravados por fora da aplicação.
+- **As operações precisam de transações.** Internar um paciente grava a internação e ocupa a vaga do quarto,
+  e a alta encerra a internação e libera a vaga: as duas mudanças acontecem juntas ou nenhuma acontece. O
+  controle de versão do quarto (`@Version`) impede que duas internações simultâneas ultrapassem a
+  capacidade.
+- **A estrutura muda de forma controlada.** Cada mudança no esquema é uma migration versionada do Flyway
+  (oito até a Sprint 3), aplicada na mesma ordem em qualquer banco e conferida pelo Hibernate na
+  inicialização (`ddl-auto=validate`). A flexibilidade de esquema de um banco de documentos não traria
+  vantagem, porque os dados do sistema têm formato fixo.
+
 ## Pré-requisitos
 
 - Java 21 (JDK Temurin recomendado)
