@@ -2,6 +2,7 @@
 	'use strict';
 
 	var requisitar = Api.requisitar;
+	var normalizar = Api.normalizar;
 	var formulario = document.getElementById('form-paciente');
 	var corpo = document.getElementById('lista-pacientes');
 	var aviso = document.getElementById('aviso-api');
@@ -95,11 +96,6 @@
 			celulaAcoes.appendChild(acoes);
 			corpo.appendChild(linha);
 		});
-	}
-
-	// Sem diferenciar maiúsculas e acentos.
-	function normalizar(texto) {
-		return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 	}
 
 	// Um termo só com números e a pontuação do CPF procura no CPF; os demais, no nome.

@@ -2,6 +2,7 @@
 	'use strict';
 
 	var requisitar = Api.requisitar;
+	var normalizar = Api.normalizar;
 	var formBusca = document.getElementById('form-busca');
 	var resultadoBusca = document.getElementById('resultado-busca');
 	var corpoPacientes = document.getElementById('lista-pacientes');
@@ -60,10 +61,6 @@
 	function criarEtiquetaDoPaciente(paciente) {
 		return criarEtiqueta(paciente.ativo
 			? { codigo: 'ativo', descricao: 'Ativo' } : { codigo: 'inativo', descricao: 'Inativo' });
-	}
-
-	function normalizar(texto) {
-		return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 	}
 
 	function formatarData(data) {

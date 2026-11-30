@@ -1,5 +1,5 @@
 // Chamadas à API usadas por todas as telas. Os erros chegam no formato ProblemDetail e viram uma mensagem
-// pronta para mostrar ao usuário.
+// pronta para mostrar ao usuário. Também guarda a normalização de texto usada nas buscas das telas.
 var Api = (function () {
 	'use strict';
 
@@ -55,5 +55,10 @@ var Api = (function () {
 		return resposta.status === 204 ? null : resposta.json();
 	}
 
-	return { requisitar: requisitar };
+	// Texto para comparar em buscas, sem diferenciar maiúsculas e acentos.
+	function normalizar(texto) {
+		return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+	}
+
+	return { requisitar: requisitar, normalizar: normalizar };
 })();

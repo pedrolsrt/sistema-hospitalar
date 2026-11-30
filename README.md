@@ -476,11 +476,11 @@ Para rodar só uma classe de teste:
 
 No GitHub, o workflow `.github/workflows/testes.yml` roda o `verify` a cada push e pull request.
 
-A suíte tem 803 testes em 59 classes (contagem dos relatórios do Surefire em `target/surefire-reports`):
+A suíte tem 801 testes em 59 classes (contagem dos relatórios do Surefire em `target/surefire-reports`):
 
 | Camada | Onde | Testes | O que verifica |
 |--------|------|--------|----------------|
-| Domínio | `src/test/java/.../model` | 407 | Regras das entidades, máquinas de estados, Template Method, período, filtros e ordenação |
+| Domínio | `src/test/java/.../model` | 405 | Regras das entidades, máquinas de estados, Template Method, período, filtros e ordenação |
 | Services | `src/test/java/.../service` | 191 | Regras de negócio com Mockito (disponibilidade, inativação, indicadores etc.) |
 | Repositories | `src/test/java/.../repository` | 49 | Consultas JPQL no H2 (fila da emergência, listagem por área, ocupações próximas de um período) |
 | Controllers | `src/test/java/.../controller` | 96 | Rotas, status, validação e formato dos erros com `@WebMvcTest` |

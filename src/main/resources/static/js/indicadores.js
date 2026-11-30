@@ -68,7 +68,6 @@
 		itens.forEach(function (item) {
 			var linha = document.createElement('li');
 			var rotulo = document.createElement('span');
-			rotulo.className = 'barra-rotulo';
 			rotulo.textContent = item.rotulo;
 			var valor = document.createElement('span');
 			valor.className = 'barra-valor';

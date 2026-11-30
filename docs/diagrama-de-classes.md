@@ -975,7 +975,7 @@ flowchart TB
         end
         subgraph visitor["Visitor"]
             direction LR
-            VI1["Atendimento.aceitar(visitante)"] -->|"visitar(this)"| VI2["VisitanteAtendimento,<br/>implementado pelo<br/>HistoricoMedicoMapper"]
+            VI1["Atendimento.aceitar(visitante)"] -->|"visitar(this)"| VI2["VisitanteAtendimento,<br/>implementado pelo<br/>AtendimentoMapper"]
         end
     end
 
