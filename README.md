@@ -410,11 +410,11 @@ MongoDB, pelas características do próprio sistema:
   tabelas, cada uma é gravada uma vez e referenciada pelas outras; em documentos, seria preciso repetir os
   dados em cada atendimento ou juntar as referências no código. O histórico do paciente, a agenda do
   profissional e os indicadores leem essas ligações o tempo todo.
-- **As regras dependem de integridade garantida pelo banco.** As migrations criam 18 chaves estrangeiras
-  (um atendimento não aponta para paciente, profissional, quarto ou sala inexistente), 19 restrições
-  `CHECK` (situações válidas, alta não anterior à entrada, duração do procedimento entre 15 e 720 minutos,
-  ocupação dentro da capacidade) e 4 restrições de unicidade (CPF, registro profissional, número do quarto
-  e identificação da sala). Elas valem mesmo para dados gravados por fora da aplicação.
+- **As regras dependem de integridade garantida pelo banco.** O esquema criado pelas migrations tem 10
+  chaves estrangeiras (um atendimento não aponta para paciente, profissional, quarto ou sala inexistente),
+  17 restrições `CHECK` (situações válidas, alta não anterior à entrada, duração do procedimento entre 15 e
+  720 minutos, ocupação dentro da capacidade) e 4 restrições de unicidade (CPF, registro profissional,
+  número do quarto e identificação da sala). Elas valem mesmo para dados gravados por fora da aplicação.
 - **As operações precisam de transações.** Internar um paciente grava a internação e ocupa a vaga do quarto,
   e a alta encerra a internação e libera a vaga: as duas mudanças acontecem juntas ou nenhuma acontece. O
   controle de versão do quarto (`@Version`) impede que duas internações simultâneas ultrapassem a
@@ -500,11 +500,11 @@ Para rodar só uma classe de teste:
 
 No GitHub, o workflow `.github/workflows/testes.yml` roda o `verify` a cada push e pull request.
 
-A suíte tem 801 testes em 59 classes (contagem dos relatórios do Surefire em `target/surefire-reports`):
+A suíte tem 803 testes em 59 classes (contagem dos relatórios do Surefire em `target/surefire-reports`):
 
 | Camada | Onde | Testes | O que verifica |
 |--------|------|--------|----------------|
-| Domínio | `src/test/java/.../model` | 405 | Regras das entidades, máquinas de estados, Template Method, período, filtros e ordenação |
+| Domínio | `src/test/java/.../model` | 407 | Regras das entidades, máquinas de estados, Template Method, período, filtros e ordenação |
 | Services | `src/test/java/.../service` | 191 | Regras de negócio com Mockito (disponibilidade, inativação, indicadores etc.) |
 | Repositories | `src/test/java/.../repository` | 49 | Consultas JPQL no H2 (fila da emergência, listagem por área, ocupações próximas de um período) |
 | Controllers | `src/test/java/.../controller` | 96 | Rotas, status, validação e formato dos erros com `@WebMvcTest` |
